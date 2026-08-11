@@ -13,7 +13,7 @@ namespace GTS {
 	constexpr float BREAST_ABSORB_OTHER_COOLDOWN = 30.0f;
 	constexpr float BREAST_VORE_OTHER_COOLDOWN = 30.0f;
 
-	constexpr float TINYCALAMITY_ONESHOT_COOLDOWN = 60.0f;
+	constexpr float TINYCALAMITY_ONESHOT_COOLDOWN = 5.0f;
     constexpr float TINYCALAMITY_SHRINK_COOLDOWN = 9.0f;
     constexpr float TINYCALAMITY_SHRINK_COOLDOWN_NPC = 3.0f;
 
