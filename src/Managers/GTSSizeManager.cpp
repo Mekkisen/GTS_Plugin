@@ -203,9 +203,9 @@ namespace GTS {
 			}
 		}
 	}
-```[cite: 1]
+//[cite: 1]
 
-*(Because `damage * 0.05f` is 50× larger than the original `0.0010f`, a single `100` damage hit or sprint stomp with `GTSPerkRavagingInjuries` will now add `5.0f` before clamping—hitting the `3.0f` cap on a single strike.)*[cite: 1]
+//(Because `damage * 0.05f` is 50× larger than the original `0.0010f`, a single `100` damage hit or sprint stomp with `GTSPerkRavagingInjuries` will now add `5.0f` before clamping—hitting the `3.0f` cap on a single strike.)*[cite: 1]
 
 	//===============Camera Stuff
 	CameraTracking SizeManager::GetPreviousBone(Actor* actor) {
