@@ -187,7 +187,7 @@ namespace GTS {
 		if (actor) {
 			auto Transient = Transient::GetActorData(actor);
 			if (Transient) {
-				return std::clamp(Transient->SizeVulnerability, 0.0f, 3.0f);
+				return std::clamp(Transient->SizeVulnerability, 0.0f, 3.0f); // changed size vulnerability limit to 3.0f by Mek
 			}
 		}
 		return 0.0f;
@@ -197,15 +197,15 @@ namespace GTS {
 		if (actor) {
 			auto Transient = Transient::GetActorData(actor);
 			if (Transient) {
-				if (Transient->SizeVulnerability < 3.0f) {
-					Transient->SizeVulnerability = std::min(Transient->SizeVulnerability + amt, 3.0f);
+				if (Transient->SizeVulnerability < 3.0f) {  // changed size vulnerability limit to 3.0f by Mek
+					Transient->SizeVulnerability = std::min(Transient->SizeVulnerability + amt, 3.0f); // changed size vulnerability limit to 3.0f by Mek
 				}
 			}
 		}
 	}
 //[cite: 1]
 
-//(Because `damage * 0.05f` is 50× larger than the original `0.0010f`, a single `100` damage hit or sprint stomp with `GTSPerkRavagingInjuries` will now add `5.0f` before clamping—hitting the `3.0f` cap on a single strike.)*[cite: 1]
+//(Because `damage * 0.05f` is 50× larger than the original `0.0010f`, a single `100` damage hit or sprint stomp with `GTSPerkRavagingInjuries` will now add `5.0f` before clamping—hitting the `3.0f` cap on a single strike.)*[cite: 1] by Mek
 
 	//===============Camera Stuff
 	CameraTracking SizeManager::GetPreviousBone(Actor* actor) {

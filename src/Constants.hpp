@@ -13,7 +13,7 @@ namespace GTS {
 	constexpr float BREAST_ABSORB_OTHER_COOLDOWN = 30.0f;
 	constexpr float BREAST_VORE_OTHER_COOLDOWN = 30.0f;
 
-	constexpr float TINYCALAMITY_ONESHOT_COOLDOWN = 5.0f;
+	constexpr float TINYCALAMITY_ONESHOT_COOLDOWN = 5.0f; //changed cooldown to 5s from original  by Mek
     constexpr float TINYCALAMITY_SHRINK_COOLDOWN = 9.0f;
     constexpr float TINYCALAMITY_SHRINK_COOLDOWN_NPC = 3.0f;
 
@@ -103,13 +103,13 @@ namespace GTS {
     /////////////////Foot Grind
 
     constexpr float Damage_Foot_Grind_Impact = 6.8f;
-    constexpr float Damage_Foot_Grind_Rotate = 4.2f; //damage is 3x
-    constexpr float Damage_Foot_Grind_DOT = 0.14f; //damage is 5x
+    constexpr float Damage_Foot_Grind_Rotate = 4.2f; //damage is changed from 1.4f (3x)  by Mek
+    constexpr float Damage_Foot_Grind_DOT = 0.14f; //damage is changed from 0.028f (5x)  by Mek
 
     ////////////////Trample
 
     constexpr float Damage_Trample = 4.0f;
-    constexpr float Damage_Trample_Repeat = 7.0f; //damage changed from 5.0f
+    constexpr float Damage_Trample_Repeat = 7.0f; //damage is changed from original 5.0f  by Mek
     constexpr float Damage_Trample_Finisher = 22.0f;
 
     ////////////////Furniture Sit

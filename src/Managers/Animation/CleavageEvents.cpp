@@ -207,7 +207,7 @@ namespace {
             if (CanDoDamage(giant, tiny, false)) {
                 if (Runtime::HasPerkTeam(giant, Runtime::PERK.GTSPerkGrowingPressure)) {
                     auto& mgr = SizeManager::GetSingleton();
-                    mgr.ModSizeVulnerability(tiny, damage * 0.05f);
+                    mgr.ModSizeVulnerability(tiny, damage * 0.05f);  //changed Vulnerability Increment to (0.05f = 5% of Damage)  by Mek
                 }
 
                 TinyCalamity_ShrinkActor(giant, tiny, damage * 0.20f);
