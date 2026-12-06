@@ -103,13 +103,13 @@ namespace GTS {
     /////////////////Foot Grind
 
     constexpr float Damage_Foot_Grind_Impact = 6.8f;
-    constexpr float Damage_Foot_Grind_Rotate = 1.4f;
-    constexpr float Damage_Foot_Grind_DOT = 0.028f;
+    constexpr float Damage_Foot_Grind_Rotate = 4.2f; //damage is 3x
+    constexpr float Damage_Foot_Grind_DOT = 0.14f; //damage is 5x
 
     ////////////////Trample
 
     constexpr float Damage_Trample = 4.0f;
-    constexpr float Damage_Trample_Repeat = 5.0f;
+    constexpr float Damage_Trample_Repeat = 7.0f; //damage changed from 5.0f
     constexpr float Damage_Trample_Finisher = 22.0f;
 
     ////////////////Furniture Sit
