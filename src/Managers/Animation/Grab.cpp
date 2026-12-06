@@ -507,7 +507,7 @@ namespace GTS {
             if (CanDoDamage(giant, grabbed, false)) {
                 if (Runtime::HasPerkTeam(giant, Runtime::PERK.GTSPerkGrowingPressure)) {
                     auto& mgr = SizeManager::GetSingleton();
-                    mgr.ModSizeVulnerability(grabbed, damage * 0.0010f);
+                    mgr.ModSizeVulnerability(grabbed, damage * 0.05f);
                 }
 
                 TinyCalamity_ShrinkActor(giant, grabbed, damage * 0.10f);
