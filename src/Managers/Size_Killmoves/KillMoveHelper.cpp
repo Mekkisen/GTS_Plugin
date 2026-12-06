@@ -57,8 +57,11 @@ namespace GTS {
         const bool isEnemyAlive = !enemy->IsDead();
 
         const bool canStartKillMove = isEnabled && isEnemyAlive && isRandomTrue && isEnemyLowHealth;
+        const bool isFirstPerson = IsFirstPerson() || HasFirstPersonBody(); 
+        // ^ Looks weird in first person because it captures FP head pos as a start point
+        // So we disallow that
         
-        return canStartKillMove;
+        return !isFirstPerson && canStartKillMove;
     }
 
     float ApplyHeelOffset(bool foot) {
@@ -342,7 +345,11 @@ namespace GTS {
 
         SetCameraNearFarPlanes(scale);
         UpdatePlayerCamera(finalPos);
-        UpdateNiCamera(finalPos);
+
+        if (auto ni = GetNiCamera()) {
+            ni->world = camera->cameraRoot->world * ni->local;
+            UpdateWorld2ScreetMat(ni);
+        }
 
         return true;
     }
@@ -410,14 +417,12 @@ namespace GTS {
         }
     }
     
-    bool UpdatingAnyKillMove() {
-        bool KillMove = UpdateKillMove();
-        bool Calamity = UpdateCalamityKillMove();
-        bool WrathfulCalamity = UpdateWrathfulCalamityKillMove();
-        bool BreastSuffocate = UpdateBreastSuffocateKillMove();
-        bool BreastAbsorb = UpdateBreastAbsorbKillMove();
-        bool InKillMove = KillMove || Calamity || WrathfulCalamity || BreastSuffocate || BreastAbsorb;
-        return InKillMove;
+    void UpdateAllKillMoves() {
+        UpdateBodyKillMoves();
+        UpdateCalamityKillMove();
+        UpdateWrathfulCalamityKillMove();
+        UpdateBreastSuffocateKillMove();
+        UpdateBreastAbsorbKillMove();
     }
     bool IsInAnyGTSKillMove() {
         const bool BreastAbsorb     = BreastAbsorbKillMove::_state != BreastAbsorbKillMove::BreastAbsorbPOVState::None;

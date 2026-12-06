@@ -1,10 +1,8 @@
 #pragma once
 
 namespace Hooks {
-
-	class Hook_Experiments {
+	class Hook_WorldSpace {
 		public:
 		static void Install();
 	};
-
 }

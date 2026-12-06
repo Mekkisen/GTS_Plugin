@@ -22,7 +22,7 @@ namespace {
 			pos.z += 4.0f * size;
 
 			if (TinyCalamityActive(actor)) {
-				size += 2.8f;
+				size += 2.8f * GetCalamityPowerLevelScaled(actor, 0.15f);
 			}
 
 			float calc_radius = ((54.0f / 3.0f) * size) - 54.0f;
@@ -62,7 +62,7 @@ namespace Hooks {
 				auto actor = GetCharContActor(a_this);
 
 				if (actor) {
-					const float scale = std::clamp(get_giantess_scale(actor), 1.0f, 99999.0f);
+					const float scale = std::clamp(get_giantess_scale(actor) * GetCalamityPowerLevel(actor), 1.0f, 99999.0f);
 					const float fall_damage_exponent = 0.5f + Jump_GetFallDamageReductionMult(actor);
 					if (scale > 1e-4) {
 						result /= std::pow(scale, fall_damage_exponent);
@@ -133,7 +133,7 @@ namespace Hooks {
 				//log::info("Original jump height: {}", result);
 				if (a_actor) {
 					if (a_actor->IsPlayerRef()) {
-						float size = get_giantess_scale(a_actor);
+						float size = get_giantess_scale(a_actor) * (GetCalamityPowerLevel(a_actor, 0.5f) + 0.5f);
 
 						const float might = 1.0f + Potion_GetMightBonus(a_actor);
 						const float modifier = size * might; // Compensate it, since SetScale() already boosts jump height by default
@@ -156,9 +156,9 @@ namespace Hooks {
 
 	void Hook_Jump::Install() {
 		logger::info("Installing Jump Hooks...");
-		stl::write_detour<GetFallDistance>(REL::RelocationID(76430, 78269, NULL));
-		stl::write_detour<SetGraphVarialbleFloat>(REL::RelocationID(32143, 32887, NULL));
-		stl::write_call<JumpHeight>(REL::RelocationID(36271, 37257, NULL), REL::VariantOffset(0x190, 0x17F, NULL));
+		stl::write_detour<GetFallDistance>(RelocationIDEx(76430, 78269, 78269, NULL));
+		stl::write_detour<SetGraphVarialbleFloat>(RelocationIDEx(32143, 32887, 32887, NULL));
+		stl::write_call<JumpHeight>(RelocationIDEx(36271, 37257, 37257, NULL), OffsetEx(0x190, 0x17F, 0x17F, NULL));
 	}
 
 }

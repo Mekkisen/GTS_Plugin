@@ -4,11 +4,30 @@
 #include "Managers/Animation/Utils/CooldownManager.hpp"
 #include "Utils/Actions/AutoAim/AimAssist.hpp"
 #include "Utils/Actions/AutoAim/AutoAimUtils.hpp"
+#include "Utils/Actions/AutoAim/AutoAimUtils_Calculation.hpp"
 #include "Managers/Cameras/CamUtil.hpp"
+#include "Systems/Events/EventData.hpp"
 #include "Managers/Rumble.hpp"
 #include "Config/Config.hpp"
 
+#include "Managers/Animation/KillMoveStarters.hpp"
+
 using namespace GTS;
+
+
+namespace {
+    void ClearKillMoveData(Actor* giant) {
+        if (auto tranData = Transient::GetActorData(giant)) {
+            tranData->lastAimOutcome = AimOutcome();
+        }
+    }
+    void RecordKillMoveData(Actor* giant, AimOutcome outcome) {
+        if (auto tranData = Transient::GetActorData(giant)) {
+            tranData->lastAimOutcome = outcome;
+        }
+    }
+    
+}
 
 namespace Scan {
     // A living victim always outranks a dead one, whichever zone found it.
@@ -33,16 +52,40 @@ namespace Scan {
 
         switch (outcome.zone) {
             case AimZone::Far:
-                SetStompBlendValues(giant, farZone.result.blend_x, farZone.result.blend_y);
+                SetStompBlendValues(giant, farZone.result.blend_x, FixYBlend(farZone.left, farZone.result.blend_y, farZone.result.fixBlending), 
+                    "Far Auto Aim Zone"
+                );
                 outcome.left = farZone.left;
                 outcome.hit = true;
                 outcome.victim = farZone.result.victim;
+                outcome.victim_color = farZone.result.victim_color;
+
+                outcome.shapeRange = farZone.result.shapeRange;
+                outcome.isSideBlend = farZone.result.isSideBlend;
+                outcome.fixBlending = farZone.result.fixBlending;
+                outcome.startPos = farZone.result.startPos;
+                outcome.trackEnemy = farZone.result.trackEnemy;
+                outcome.positiveX = farZone.result.blend_x > 0.0f;
+                outcome.inPercent_Forward = farZone.result.inPercent_Forward;
+                outcome.inPercent_Side = farZone.result.inPercent_Side;
                 break;
             case AimZone::Close:
-                SetStompBlendValues(giant, close.result.blend_x, close.result.blend_y);
+                SetStompBlendValues(giant, close.result.blend_x, FixYBlend(close.left, close.result.blend_y, close.result.fixBlending), 
+                    "Close Auto Aim Zone"
+                );
                 outcome.left = close.left;
                 outcome.hit = true;
                 outcome.victim = close.result.victim;
+                outcome.victim_color = close.result.victim_color;
+
+                outcome.shapeRange = close.result.shapeRange;
+                outcome.isSideBlend = close.result.isSideBlend;
+                outcome.fixBlending = close.result.fixBlending;
+                outcome.startPos = close.result.startPos;
+                outcome.trackEnemy = close.result.trackEnemy;
+                outcome.positiveX = close.result.blend_x > 0.0f;
+                outcome.inPercent_Forward = close.result.inPercent_Forward;
+                outcome.inPercent_Side = close.result.inPercent_Side;
                 break;
             case AimZone::None:
                 break;
@@ -65,10 +108,7 @@ namespace Scan {
         });
 
         AimOutcome outcome = ApplyBestAim(giant, close, farZone);
-        if (outcome.hit) {
-            auto params = GetStandingKillMoveParams(outcome, strong_Attack, trample);
-            TryKillMove(giant, outcome, params);
-        }
+        AnimationKillMoveStarters::HandleStandingKillMove(giant, outcome, strong_Attack, trample); // Launches Kill-Move if conditions are met
         return outcome;
     }
 
@@ -82,18 +122,15 @@ namespace Scan {
         }
 
         auto close = strong
-            ? TryAim([&](bool& l, AimAssistResult& r) { return AutoAim_Crawl_TryButtSlam(giant, l, &r); })
+            ? TryAim([&](bool& l, AimAssistResult& r) { return AutoAim_Sneak_TryButtSlam(giant, l, &r); })
             : TryAim([&](bool& l, AimAssistResult& r) { return AutoAim_Foot_Directional(giant, l, false, &r); }); // otherwise try to hit someone with foot
         auto farZone = TryAim([&](bool& l, AimAssistResult& r) {
-            return AutoAim_Hand_TryHandAim(giant, l, strong, &r); // fallback: land a hand attack
+            return AutoAim_Hand_TryHandAim_Close(giant, l, strong, &r); // fallback: land a hand attack
         });
 
-        AimOutcome outcome = ApplyBestAim(giant, close, farZone);
 
-        const bool canKillMove = outcome.zone == AimZone::Close;
-        if (canKillMove) {
-            TryKillMove(giant, outcome, GetSneakKillMoveParams(outcome, strong));
-        } 
+        // Only some attacks can trigger sneak kill moves. See 'Managers/Animation/KillMoveStarters.hpp'
+        AimOutcome outcome = ApplyBestAim(giant, close, farZone);
         return outcome;
     }
 
@@ -104,26 +141,18 @@ namespace Scan {
         if (!crawling) {
             return {};
         }
-        bool isKillMoveAllowed = false; // Used only in Breast Crush bool calculation, idea is to allow KillMove only when enemy is in front 
         auto close = strong
             ? TryAim([&](bool& l, AimAssistResult& r) { 
-                auto result = AutoAim_Crawl_TryBreastSlam(giant, l, &r); 
-                isKillMoveAllowed = r.canKillMove;
-                return result;
+                return AutoAim_Crawl_TryBreastSlam(giant, &r); 
             }) // breast slam first
-            : TryAim([&](bool& l, AimAssistResult& r) { return AutoAim_Hand_TryHandAim(giant, l, false, &r); });
-        auto farZone = TryAim([&](bool& l, AimAssistResult& r) {return AutoAim_Hand_TryHandAim_Far(giant, l, strong, &r); }); // far slam
+            : TryAim([&](bool& l, AimAssistResult& r) { return AutoAim_Hand_TryHandAim_Close(giant, l, false, &r); });
 
+        auto farZone = TryAim([&](bool& l, AimAssistResult& r) {
+            return AutoAim_Hand_TryHandAim_Far(giant, l, strong, &r);}
+        ); // far slam
+
+        // Only some attacks can trigger crawl kill moves. See 'Managers/Animation/KillMoveStarters.hpp'
         AimOutcome outcome = ApplyBestAim(giant, close, farZone);
-
-        if (strong) {
-            const bool canKillMove = outcome.zone == AimZone::Close && isKillMoveAllowed;
-
-            logger::info("CanKillMove: {}, KillMoveAllowed: {}", canKillMove, isKillMoveAllowed);
-            if (canKillMove) {
-                TryKillMove(giant, outcome, GetCrawlKillMoveParams(outcome));
-            } 
-        }
 
         return outcome;
     }
@@ -131,11 +160,12 @@ namespace Scan {
 
 namespace GTS { 
     void RandomizeBlend(Actor* giant, bool left) {
-        const float range_x = Config::AutoAim.fAimAssist_NoHitValueRandomRange;
-        const float range_y = Config::AutoAim.fAimAssist_NoHitValueRandomRange;
+        const float range_x = std::max(0.005f, Config::AutoAim.fAimAssistP_NoHitValueRandomRange);
+        const float range_y = std::max(0.005f, Config::AutoAim.fAimAssistP_NoHitValueRandomRange);
         SetStompBlendValues(giant,
-            RandomFloat(0.0f, range_x), 
-            RandomFloat(0.0f, left ? -range_y : range_y)
+            RandomFloat(0.0025f, range_x), 
+            RandomFloat(left ? -0.0025f : 0.0025f, left ? -range_y : range_y),
+            "Randomize Blend"
         );
     }
 
@@ -143,47 +173,51 @@ namespace GTS {
         if (giant->IsPlayerRef() && IsFreeCameraEnabled()) {
             return false;
         }
-        const bool autoAim = Config::AutoAim.bEnableAutoAim;
+        const bool managedByConfig = Config::AutoAim.bPreventFarStomps;
+        const bool onCooldown = IsActionOnCooldown(giant, CooldownSource::Misc_AutoAim_Cooldown); // Another layer of fixing this bs
         // Some key-binds fight other key-binds, so Tap E overrides Hold E as soon as you release E, overriding Blend we got, messing aim result
-        if (!AnimationVars::General::IsBusy(giant)) {
+        if (!AnimationVars::General::IsBusy(giant) && !onCooldown) {
             
-            if (autoAim || !giant->IsPlayerRef()) {
-                AimOutcome outcome = Scan::StandingBranchCheck(giant, strong_Attack, trample);
-                if (!outcome.hit) outcome = Scan::SneakBranchCheck(giant, strong_Attack);
-                if (!outcome.hit) outcome = Scan::CrawlBranchCheck(giant, strong_Attack);
-
-                if (!outcome.hit) {
-                    RandomizeBlend(giant, left);
-                    return RandomBool();
-                }
-
-                left = outcome.left;
-                return outcome.zone == AimZone::Close;
+            ClearKillMoveData(giant);
+            ApplyActionCooldown(giant, CooldownSource::Misc_AutoAim_Cooldown);
+            AimOutcome outcome = Scan::StandingBranchCheck(giant, strong_Attack, trample);
+            if (!outcome.hit) outcome = Scan::SneakBranchCheck(giant, strong_Attack);
+            if (!outcome.hit) outcome = Scan::CrawlBranchCheck(giant, strong_Attack);
+            if (outcome.hit && outcome.victim) {    
+                AutoAimTask_TrackTinyTask(giant, outcome.victim, outcome);
+                HighlightVictim(giant, outcome.victim, outcome);
+                RecordKillMoveData(giant, outcome);
             }
+            if (!outcome.hit) {
+                left = !left;
+                RandomizeBlend(giant, left);
+                if (managedByConfig) {
+                    return true;
+                }
+                return RandomBool();
+            }
+            
+            left = outcome.left;
+            return outcome.zone == AimZone::Close;
         }
 
-        const bool managedByConfig = Config::AutoAim.bPreventFarStomps && autoAim;
-        return managedByConfig ? true : CrosshairUnderstomp(giant);
+        
+        return managedByConfig ? true : RandomBool();
     }
 
-    bool CrosshairUnderstomp(Actor* giant) { // Should be player exclusive
-        if (!giant->IsPlayerRef()) { // NPC's shouldn't be able to use it
-            return true;
-        }
-        //Range is between -1 (looking down) and 1 (looking up)
-        //abs makes it become 1 -> 0 -> 1 for down -> middle -> up
-        const float absPitch = abs(GetCameraRotation().entry[2][1]);
-        //Remap our starting range
-        constexpr float InvLookDownStartAngle = 0.9f; //Starting value of remap. Defines start angle for how down we are looking
-        const float InvLookdownIntensity = std::clamp(Remap(absPitch, 1.0f, InvLookDownStartAngle, 0.0f, 1.0f), 0.0f, 1.0f);
+    void HighlightVictim(Actor* giant, Actor* victim, const AimOutcome& outcome) {
+        if (Config::AutoAim.bDebugAutoAim) {
+            const bool Rhomb = Config::AutoAim.bUseRhombShape;
+            const float rotation = giant->data.angle.z;
+            if (victim) {
+                auto color = outcome.victim_color;
+                color[3] *= 1.5f;
 
-        bool allow = absPitch > InvLookDownStartAngle;
-        // Allow to stomp when looking from above or below
-        if (allow) {
-            float blend = std::clamp(InvLookdownIntensity * 1.2f, 0.0f, 1.0f);
-            SetStompBlendValues(giant, blend, 0.0f);
-            // Blend between "close" and "farZone" under-stomps
+                auto victimPos = victim->GetPosition();
+            
+                Rhomb ? DebugDraw::DrawRhomb(glm::vec3(victimPos.x, victimPos.y, victimPos.z), 6.0f * get_visual_scale(giant), rotation, 2000, color)
+                :       DebugDraw::DrawSphere(glm::vec3(victimPos.x, victimPos.y, victimPos.z), 6.0f * get_visual_scale(giant), 2000, color);
+            }
         }
-        return allow;
     }
 }

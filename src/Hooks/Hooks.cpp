@@ -1,6 +1,5 @@
 #include "Hooks/Hooks.hpp"
 
-#include "Experiments/Experiments.hpp"
 
 #include "Hooks/Actor/Actor.hpp"
 #include "Hooks/Actor/ActorValueOwner.hpp"
@@ -29,6 +28,7 @@
 #include "Hooks/Papyrus/VM.hpp"
 #include "Hooks/Projectile/Projectiles.hpp"
 #include "Hooks/Sound/BGSImpactManager.hpp"
+#include "Hooks/World/WorldMapActor.hpp"
 #include "Hooks/UI/Console.hpp"
 
 namespace Hooks {
@@ -82,11 +82,11 @@ namespace Hooks {
 		//Sound
 		Hook_BGSImpactManager::Install();
 
+		//Display huge actors on world map
+		Hook_WorldSpace::Install();
 		//UI
 		Hook_Console::Install();
 
-		//Experiments
-		//Hook_Experiments::Install();
 
 		logger::info("Finished applying hooks");
 		logger::info("Default Trampoline Used: {}/{} Bytes", SKSETrampoline.allocated_size(), SKSETrampoline.capacity());

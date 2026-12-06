@@ -190,8 +190,8 @@ namespace {
 					if (get_visual_scale(performer) >= Config::General.fNPCMaxSpeedMultClampStartAt) {
 						return true;
 					}
-				} else if (PreventPlayerSprint()) {
-					if (get_visual_scale(performer) >= Config::General.fPlayerMaxSpeedMultClampStartAt) {
+				} else if (PreventPlayerSprint() || GetCalamityPowerLevel(performer) > 1.5f) {
+					if (get_visual_scale(performer) >= Config::General.fPlayerMaxSpeedMultClampStartAt || GetCalamityPowerLevel(performer) > 1.5f) {
 						return true;
 					}
 				}
@@ -305,6 +305,6 @@ namespace Hooks {
 
 	void Hook_PreventAnimations::Install() {
 		logger::info("Installing");
-		stl::write_detour<IdleForm>(REL::RelocationID(24067, 24570, NULL));
+		stl::write_detour<IdleForm>(RelocationIDEx(24067, 24570, 24570, NULL));
 	}
 }

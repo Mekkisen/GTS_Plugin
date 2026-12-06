@@ -61,8 +61,8 @@ namespace GTS {
 
             PSString T0 = "Controls how much character size affects movement speed.\n"
             "\n"
-            "- Lower values reduce movement speed, but may cause foot sliding (ice skating).\n"
-            "- Higher values better match model movement, but make large characters move faster.\n"
+            "- Lower values increase movement speed, but may cause foot sliding (ice skating).\n"
+            "- Higher values better match model movement, but make large characters move slower.\n"
             "\n"
             "Default: 1.0 (Recommended)";
 
@@ -373,11 +373,11 @@ namespace GTS {
         ImUtil_Unique {
             PSString T0 = "Decreases Health Regeneration, making enemies easier to damage\n"
                         "- Needed because at large sizes, enemies can outheal the damage they receive\n"
-                        "- Reduces healing received from any source based on the size\n"
+                        "- Reduces healing received from passive health regen based on the size\n"
                         "- Affects all NPCs, but not the player";
 
             PSString T1 = "Decreases Health Regeneration for the Player\n"
-                        "- Reduces healing received from any source based on the player's current size\n"
+                        "- Reduces healing received from passive health regen based on the player's current size\n"
                         "- Affects only the player";
             if (ImGui::CollapsingHeader("Reduce healing based on size", ImUtil::HeaderFlagsDefaultOpen)) {
                 ImGuiEx::CheckBox("Enemies/Followers", &Config::Balance.bReducedHealthRegeneration_NPC, T0);

@@ -25,7 +25,7 @@ namespace Hooks {
 							if (actor->IsPlayerRef()) {
 								float scale = get_visual_scale(actor);
 								if (TinyCalamityActive(actor)) {
-									scale *= 2.0f;
+									scale *= 2.0f * GetCalamityPowerLevel(actor);
 								}
 								if (scale > 1.75f) {
 									//log::info("Disabling sounds for {}", actor->GetDisplayFullName());
@@ -70,7 +70,7 @@ namespace Hooks {
 
 		logger::info("Installing BGSImpactManager Hooks...");
 
-		stl::write_detour<PlayImpactDataSounds>(REL::RelocationID(35317, 36212, NULL));
+		stl::write_detour<PlayImpactDataSounds>(RelocationIDEx(35317, 36212, 36212, NULL));
 		stl::write_vfunc<BGSImpactManagerProcessEvent>(VTABLE_BGSImpactManager[0]);
 
 	}

@@ -3,7 +3,6 @@
 #include "Managers/Damage/Utils/SizeDamageUtils.hpp"
 #include "Managers/Damage/CollisionDamage.hpp"
 
-#include "Hooks/Experiments/Experiments_FootColliders.hpp"
 
 #include "Config/Config.hpp"
 
@@ -37,7 +36,7 @@ namespace GTS {
 					if (otherActor == actor) continue;
 					if (auto shapeData = GetControllerShapeData(otherActor, toHavok)) {
 						BSReadLockGuard lock(world->worldLock);
-						DebugDrawShape(shapeData->shape, shapeData->transform, shapeData->angleZ, 1.0f / toHavok, duration);
+						DebugDrawShape(otherActor, shapeData->shape, shapeData->transform, shapeData->angleZ, 1.0f / toHavok, duration);
 					}
 				}
 			}
@@ -51,13 +50,14 @@ namespace GTS {
 
 		// Scale ratio cull
 		float tinyScale = get_visual_scale(otherActor) * GetSizeFromBoundingBox(otherActor);
+
 		if (giantScale / tinyScale <= SCALE_RATIO) return false;
 		if (auto shapeData = GetControllerShapeData(otherActor, toHavok)) {
 			BSReadLockGuard lock(world->worldLock);
 			for (const NiPoint3& footPt : CoordsToCheck) {
 				hkVector4 center;
 				center.quad = _mm_mul_ps(_mm_set_ps(0.0f, footPt.z, footPt.y, footPt.x), _mm_set1_ps(toHavok));
-				if (SphereOverlapsShape(shapeData->shape, center, sphereRadiusSq, shapeData->transform, shapeData->angleZ)) {
+				if (SphereOverlapsShape(otherActor, shapeData->shape, center, sphereRadiusSq, shapeData->transform, shapeData->angleZ)) {
 					return true;
 					break;
 				}
@@ -76,7 +76,7 @@ namespace GTS {
 	}
 	// Safer optimization that preserves original behavior
 	void CollisionDamage::DoFootCollision(Actor* actor, float damage, float radius, int random, float bbmult, float crush_threshold, DamageSource Cause, bool Right, bool ApplyCooldown, bool ignore_rotation, bool SupportCalamity) {
-
+		GTS_PROFILE_ENTRYPOINT("CollisionDamage::DoFootCollision");
 		if (!actor) return;
 		
 		float giantScale = get_visual_scale(actor) * GetSizeFromBoundingBox(actor);
@@ -87,9 +87,9 @@ namespace GTS {
 
 		bool SMT = TinyCalamityActive(actor);
 		if (SMT) {
-			if (SupportCalamity) Calamity = 6.0f;
+			if (SupportCalamity) Calamity = 6.0f * GetCalamityPowerLevelScaled(actor, 1.0f);
 			giantScale += 0.20f;
-			SCALE_RATIO = 0.7f;
+			SCALE_RATIO = 0.7f / GetCalamityPowerLevelScaled(actor, 3.0f);
 		}
 
 		float maxFootDistance = radius * giantScale;
@@ -120,9 +120,11 @@ namespace GTS {
 
 		for (auto& otherActor : find_actors()) {
 			if (otherActor == actor) continue;
-
+			
 			bool HitDetected = HasCollided(actor, otherActor, world, CoordsToCheck, giantLocation, giantScale, SCALE_RATIO, maxFootDistance, maxCheckDistanceSq, sphereRadiusSq, toHavok);
-
+			if (HitDetected && DisallowSizeDamage(actor, otherActor)) {
+				continue;
+			}
 			// Calamity has larger hit range, but said range is used only for shrinking, it's NOT causing any damage and can't crush/kill
 			if (SupportCalamity && SMT) {
 				bool HitDetected_SMT = HasCollided(actor, otherActor, world, CoordsToCheck, giantLocation, giantScale, SCALE_RATIO, maxFootDistance_Calamity, maxCheckDistanceSq, sphereRadiusSq_Calamity, toHavok);
@@ -174,9 +176,9 @@ namespace GTS {
 			return;
 		}
 		float size_difference = get_scale_difference(giant, tiny, SizeType::VisualScale, false, true);
-		float damage_result = CalculateSizeDamage(giant, tiny, Cause, damage);
+		float damage_result = CalculateSizeDamage(giant, tiny, Cause, damage); // <--- GetCalamityPowerLevel is applied here
 		
-		TinyCalamity_ShrinkActor(giant, tiny, damage_result * 0.35f);
+		TinyCalamity_ShrinkActor(giant, tiny, damage_result);
 
 		if (!tiny->IsDead()) {
 			float experience = std::clamp(damage_result/500, 0.0f, 0.05f);

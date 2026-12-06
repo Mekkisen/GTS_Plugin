@@ -1,6 +1,11 @@
 #pragma once
 
 namespace GTS {
+	enum class LaunchSource {
+		Foot,
+		Normal
+	};
+
 	enum class AimZone { 
 		None, 
 		Close, 
@@ -132,7 +137,15 @@ namespace GTS {
 		Movement_LeftHand,
 		Movement_None,
 	};
-
+	enum class ShrinkToNothingSource {
+		Default,
+		ShoutAbsorb,
+	};
+	enum class ShrinkToNothingState {
+		TooBig = 0,
+		TickProtection = 1,
+		WasKilled = 2,
+	};
 	enum class DamageSource {
 		HandCrawlRight,
 		HandCrawlLeft,
@@ -297,11 +310,19 @@ namespace GTS {
 	struct AimAssistResult {
 		bool hit 				= false;     
 		bool alive 				= false;  
-		bool canKillMove 		= false; 		// Used only in Breast Crush atm
 		float blend_x 			= 0.0f;
 		float blend_y 			= 0.0f;
 		float distance 			= FLT_MAX;
+		float inPercent_Forward   	= 0.0f;
+		float inPercent_Side    = 0.0f;
 		Actor* victim 			= nullptr;
+		glm::vec4 victim_color	= {0.0f, 0.6f, 0.0f, 1.0f};
+		bool fixBlending 		= true; // Should be true for anims that have more than one hitzone. 
+		// Goal is to prevent Y blending from going into opposite direction (Left Stomp's -1 going into positives for example (such as 0.003, that breaks blending)
+		bool isSideBlend = false;
+		bool trackEnemy = false;
+		float shapeRange = 0.0f;
+		NiPoint3 startPos = NiPoint3();
 	};
 
 	struct AnimationBlendInfo {
@@ -316,7 +337,7 @@ namespace GTS {
 		float length				= 0.0f;
 		float width					= 0.0f;
 		float blendOffset			= 0.0f;
-		float inPercent_Directional	= 0.0f;
+		float inPercent_Forward			= 0.0f;
 		float inPercent_Side		= 0.0f;
 
 	};
@@ -331,5 +352,14 @@ namespace GTS {
         bool left = false;
         bool hit = false;
         Actor* victim = nullptr;
+		glm::vec4 victim_color	= {0.0f, 0.6f, 0.0f, 1.0f};
+		bool isSideBlend = false;
+		float shapeRange = 0.0f;
+		float inPercent_Forward			= 0.0f;
+		float inPercent_Side		= 0.0f;
+		bool fixBlending = true;
+		bool trackEnemy = false;
+		bool positiveX = false;
+		NiPoint3 startPos = NiPoint3();
     };
 }

@@ -360,7 +360,7 @@ namespace GTS {
 						NiPoint3 direction = a_receiver->GetPosition() - a_source->GetPosition();
 						direction = direction / direction.Length();
 						typedef void (*DefPushActorAway)(AIProcess* ai, Actor* actor, NiPoint3& direction, float force);
-						REL::Relocation<DefPushActorAway> RealPushActorAway{ REL::RelocationID(38858, 39895, NULL) };
+						REL::Relocation<DefPushActorAway> RealPushActorAway{ Hooks::RelocationIDEx(38858, 39895, 39895, NULL).address() };
 						RealPushActorAway(ai, a_receiver, direction, a_force);
 					}
 				}
@@ -370,7 +370,7 @@ namespace GTS {
 
 	void ApplyManualHavokImpulse(Actor* a_target, float a_forceX, float a_forceY, float a_forceZ, float a_multiplier) {
 		// For this function to work, actor must be pushed away first. 
-		// It may be a good idea to wait about 0.05 sec before callind it after actor has been pushed, else it may not work
+		// It may be a good idea to wait about 0.05 sec before calling it after actor has been pushed, else it may not work
 		hkVector4 impulse = hkVector4(a_forceX * a_multiplier, a_forceY * a_multiplier, a_forceZ * a_multiplier, 1.0f);
 
 		if (bhkCollisionObject* collision = a_target->Get3D(false)->GetCollisionObject()) {
@@ -612,7 +612,7 @@ namespace GTS {
 								if (TinyCalamityActive(a_source)) {
 									launch_power *= 6.0f;
 								}
-								LaunchActor::ApplyLaunchTo(a_source, otherActor, 1.0f, launch_power);
+								LaunchActor::ApplyLaunchToActor(a_source, otherActor, 1.0f, launch_power);
 							}
 						}
 					}
@@ -677,6 +677,48 @@ namespace GTS {
 
 			if ((endTime - startTime) > 0.08) {
 				ApplyManualHavokImpulse(tiny, direction.x, direction.y, direction.z, a_power);
+				return false;
+			}
+			return true;
+		});
+	}
+
+	void PushOutwards(Actor* a_source, Actor* a_target, float a_power, float a_lift) {
+		if (!a_source || !a_target) {
+			return;
+		}
+
+		RE::NiPoint3 direction = a_target->GetPosition() - a_source->GetPosition();
+		direction.z = 0.0f; 
+
+		float length = direction.Length();
+		if (length < 1e-3f) {
+			if (auto root = a_source->GetCurrent3D()) {
+				direction = root->world.rotate * RE::NiPoint3{ 0.f, 1.f, 0.f };
+				direction.z = 0.0f;
+				length = direction.Length();
+			}
+			if (length < 1e-3f) {
+				direction = { 0.f, 1.f, 0.f };
+				length = 1.0f;
+			}
+		}
+		direction /= length; 
+		direction.z = a_lift * get_visual_scale(a_target); 
+
+		double startTime = Time::WorldTimeElapsed();
+		ActorHandle tinyHandle = a_target->CreateRefHandle();
+		std::string taskname = std::format("PushAway_{}", a_target->formID);
+
+		PushActorAway(a_source, a_target, 1.0f);
+
+		TaskManager::Run(taskname, [=](auto& update) {
+			Actor* tiny = tinyHandle.get().get();
+			if (!tiny) {
+				return false;
+			}
+			if ((Time::WorldTimeElapsed() - startTime) > 0.08) {
+				ApplyManualHavokImpulse(tiny, direction.x, direction.y, direction.z, a_power * 75.5f);
 				return false;
 			}
 			return true;
@@ -853,5 +895,10 @@ namespace GTS {
 				}
 			}
 		}
+	}
+
+	void StopTrackEnemyTask(Actor* giant) {
+		std::string taskname = std::format("TrackingTiny_{}", giant->formID);
+        TaskManager::Cancel(taskname);
 	}
 }

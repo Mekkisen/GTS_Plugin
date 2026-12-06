@@ -1,7 +1,4 @@
 #pragma once
-#include <set>
-#include <unordered_map>
-#include "Hooks/Experiments/Experiments_FootColliders.hpp"
 
 namespace GTS {
 
@@ -16,6 +13,17 @@ namespace GTS {
 		float  StartValue = 0.0f;
 		float  Target     = 0.0f;
 		float  MfgSpeed   = 1.0f; // the caller-supplied halflife/speed knob (AdjustFacialExpression's phenome_halflife/modifier_speed)
+	};
+
+	struct StaminaDrainEstimate {
+		// Output, read by the status bar icon
+		float protectionSecondsLeft = 0.0f;
+		float protectionPercent     = 0.0f;
+
+		// Working state
+		double anchorTime = -1.0;  // game time when the current window started, -1 = no window yet
+		float  spent      = 0.0f;  // stamina spent by the protection since anchorTime
+		float  perSec     = 0.0f;  // stamina points per second
 	};
 
 	struct TransientActorData {
@@ -61,6 +69,8 @@ namespace GTS {
 		float BreastsTransitionTime = 0.0f;
 		float BellyTransitionTime = 0.0f;
 
+		float ShrinkWeakness = 0.0f;
+
 
 		int Stacks_Perk_CataclysmicStomp = 0;
 		int Stacks_Perk_LifeForce = 0;
@@ -83,7 +93,10 @@ namespace GTS {
 		bool WasReanimated = false;
 		bool FPCrawling = false;
 		bool FPProning = false;
-		bool Protection = false;
+		// Protect Tinies
+		bool ProtectionEnabled = false;
+		StaminaDrainEstimate ProtectionDrain;
+		// 
 		bool GrowthPotion = false;
 		bool DevourmentDevoured = false;
 		bool DevourmentEaten = false;
@@ -113,6 +126,7 @@ namespace GTS {
 
 		float TinyCalamity_StartingDuration = 0.0f;
 		float TinyCalamity_SecondsPassed = 0.0f;
+		float TinyCalamity_PowerLevel = 1.0f;
 		float EscapingActionProgress = 0.0f;
 		bool EscapingInteraction = false;
 
@@ -153,6 +167,9 @@ namespace GTS {
 		bool IsBeingSizeDamaged = false;
 		float LastAppliedBreastsScale = 0.0f;
 		float LastAppliedBellyScale = 0.0f;
+
+		std::vector<hkVector4> cachedConvexVerticesShape;
+		AimOutcome lastAimOutcome;
 
 		explicit TransientActorData(Actor* a_Actor) {
 			const auto _BoundValues = get_bound_values(a_Actor);

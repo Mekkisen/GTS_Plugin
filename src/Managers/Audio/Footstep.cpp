@@ -149,6 +149,11 @@ namespace GTS {
 			
 			if (TinyCalamityActive(actor)) {
 				scale *= 2.5f; // Affect Sound threshold itself
+				if (GetCalamityPowerLevel(actor) >= 3.0f) {
+					scale = 18.0f;
+				} else if (GetCalamityPowerLevel(actor) >= 2.0f) {
+					scale = 8.5f;
+				}
 			}
 
 			//const bool LegacySounds = Config::Audio.bUseOldSounds;  // Determine if we should play old pre 2.00 update sounds

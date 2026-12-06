@@ -21,7 +21,7 @@ namespace {
         }
 
         const auto skyrimVM = RE::SkyrimVM::GetSingleton();
-        auto vm = skyrimVM ? skyrimVM->impl : nullptr;
+        auto vm = skyrimVM ? skyrimVM->GetRuntimeData().impl : nullptr;
         if (!vm) return;
 
         auto sslObject = GetVMObjectPtr(a_sslQuest, "SexLabFramework", false);
@@ -150,7 +150,7 @@ namespace GTS {
             std::string SoundToPlay;
             FallOff *= Scale;
             FallOff *= Config::Audio.fFallOffMultiplier;
-            volume *= Config::Audio.fVoiceVolumeMult;
+            volume *= Config::Audio.fVoiceVolumeMultiplier;
 
             switch (Source) {
                 case EmotionTriggerSource::Crushing:
@@ -191,7 +191,7 @@ namespace GTS {
             std::string SoundToPlay;
             FallOff *= Scale;
             FallOff *= Config::Audio.fFallOffMultiplier;
-            volume *= Config::Audio.fVoiceVolumeMult;
+            volume *= Config::Audio.fVoiceVolumeMultiplier;
             
             switch (Source) {
                 case EmotionTriggerSource::Absorption:
