@@ -98,7 +98,7 @@ namespace GTS {
 			if (Runtime::HasPerkTeam(giant, Runtime::PERK.GTSPerkRavagingInjuries) && giant->AsActorState()->IsSprinting() && !AnimationVars::General::IsGTSBusy(giant)) {
 				damage *= 3.0f; // x3 stronger during sprint
 			}
-			sizemanager.ModSizeVulnerability(tiny, damage * 0.0010f);
+			sizemanager.ModSizeVulnerability(tiny, damage * 0.05f);
 		}
 	}
 	bool DamageAllowed(Actor* giant, Actor* tiny, DamageSource Cause) {
