@@ -160,8 +160,8 @@ namespace GTS {
 
     ////////////////kick
 
-    constexpr float Damage_Kick = 6.0f;
-    constexpr float Damage_Kick_Strong = 12.8f;
+    constexpr float Damage_Kick = 12.0f; //damage changed from original 6.0f  by Mek
+    constexpr float Damage_Kick_Strong = 22.0f; //damage changed from original 12.8f  by Mek
 
     ////////////////crawl
 

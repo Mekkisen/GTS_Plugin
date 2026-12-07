@@ -6,7 +6,7 @@ namespace GTS {
 	bool IsIdleDamage(DamageSource cause);
 	bool StrongGore(DamageSource cause);
 	bool Allow_Damage(Actor* giant, Actor* tiny, DamageSource cause, float difference);
-	void ModVulnerability(Actor* giant, Actor* tiny, float damage);
+	void ModVulnerability(Actor* giant, Actor* tiny, DamageSource cause, float damage);  //changed from original void ModVulnerability(Actor* giant, Actor* tiny, float damage);  by Mek
 	bool DamageAllowed(Actor* giant, Actor* tiny, DamageSource Cause);
 	bool ApplyHighHeelBonus(Actor* giant, DamageSource cause);
 	float HighHeels_PerkDamage(Actor* giant, DamageSource Cause);

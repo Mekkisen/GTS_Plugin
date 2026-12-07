@@ -197,7 +197,7 @@ namespace GTS {
 		if (apply_damage) {
 			SizeHitEffects::PerformInjuryDebuff(giant, tiny, damage_result * bbmult, random);
 			// ^ Chance to break bonues and inflict additional damage, as well as making target more vulerable to size damage
-			ModVulnerability(giant, tiny, damage_result);
+			ModVulnerability(giant, tiny, Cause, damage_result); // changed from original ModVulnerability(giant, tiny, damage_result);  by Mek
 			InflictSizeDamage(giant, tiny, damage_result);
 			CrushCheck(giant, tiny, size_difference, crush_threshold, Cause);
 		}
