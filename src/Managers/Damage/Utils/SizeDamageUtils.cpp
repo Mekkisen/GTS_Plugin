@@ -92,14 +92,21 @@ namespace GTS {
 	}
 
 	void ModVulnerability(Actor* giant, Actor* tiny, DamageSource cause, float damage) {  // changed from original void ModVulnerability(Actor* giant, Actor* tiny, float damage)  by Mek
-		if (cause != DamageSource::CrushedRight && cause != DamageSource::CrushedLeft) {  //new line from 95-98  by Mek
-        return;
-    }
+		switch (cause) {   //new line from 95-104  by Mek
+			case DamageSource::CrushedRight:
+			case DamageSource::CrushedLeft:
+			case DamageSource::KickedRight:
+			case DamageSource::KickedLeft:
+			case DamageSource::HandCrushed:
+				break;
+			default:
+				return;
+		}
 
 		if (Runtime::HasPerkTeam(giant, Runtime::PERK.GTSPerkGrowingPressure)) {
 			auto& sizemanager = SizeManager::GetSingleton();
 			
-			float increment = 0.05f;
+			float increment = 0.075f;
 			if (Runtime::HasPerkTeam(giant, Runtime::PERK.GTSPerkRavagingInjuries) && giant->AsActorState()->IsSprinting() && !AnimationVars::General::IsGTSBusy(giant)) {
 				increment *= 3.0f;  //damage *= 3.0f; // x3 stronger during sprint   <-  the original code,  changed by Mek
 			}

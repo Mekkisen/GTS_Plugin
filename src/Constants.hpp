@@ -23,7 +23,7 @@ namespace GTS {
 
 	constexpr float HEALTHGATE_COOLDOWN = 60.0f;
 	constexpr float SCARE_COOLDOWN = 6.0f;
-	constexpr float BUTTCRUSH_COOLDOWN = 30.0f;
+	constexpr float BUTTCRUSH_COOLDOWN = 12.0f;  //changed cooldown from original 30s  by Mek
 	constexpr float HUGS_COOLDOWN = 12.0f;
 
 	constexpr float LAUGH_COOLDOWN = 4.0f;
@@ -75,9 +75,9 @@ namespace GTS {
 
 	//-----------------------------------------Default Damage Values
     constexpr float Damage_Shockwave_LaunchActor = 0.150f;
-    constexpr float Damage_Grab_Play_Light = 2.8f;
-    constexpr float Damage_Grab_Play_Heavy = 6.2f;
-	constexpr float Damage_Grab_Attack = 4.8f;
+    constexpr float Damage_Grab_Play_Light = 9.6f;  //damage changed from (2.8f)  by Mek
+    constexpr float Damage_Grab_Play_Heavy = 22.0f;  //damage changed from (6.2f)  by Mek
+	constexpr float Damage_Grab_Attack = 12.0f;  //damage changed from (4.8f)  by Mek
 	constexpr float Damage_Breast_Squish = 2.2f;
 	constexpr float Damage_Breast_Strangle = 0.00980f;
 
@@ -109,7 +109,7 @@ namespace GTS {
     ////////////////Trample
 
     constexpr float Damage_Trample = 4.0f;
-    constexpr float Damage_Trample_Repeat = 7.0f; //damage is changed from original 5.0f  by Mek
+    constexpr float Damage_Trample_Repeat = 6.0f; //damage is changed from original 5.0f  by Mek
     constexpr float Damage_Trample_Finisher = 22.0f;
 
     ////////////////Furniture Sit
@@ -160,8 +160,8 @@ namespace GTS {
 
     ////////////////kick
 
-    constexpr float Damage_Kick = 12.0f; //damage changed from original 6.0f  by Mek
-    constexpr float Damage_Kick_Strong = 22.0f; //damage changed from original 12.8f  by Mek
+    constexpr float Damage_Kick = 18.0f; //damage changed from original 6.0f  by Mek
+    constexpr float Damage_Kick_Strong = 36.0f; //damage changed from original 12.8f  by Mek
 
     ////////////////crawl
 

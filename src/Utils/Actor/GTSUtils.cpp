@@ -763,12 +763,12 @@ namespace GTS {
 			value *= levelbonus;
 			
 			if (!receiver->IsPlayerRef()) { // Mostly a warning to indicate that actor dislikes it (They don't always aggro right away, with mods at least)
-				if (value >= GetAV(receiver, ActorValue::kHealth) * 0.50f || HpPercentage < 0.70f) { // in that case make hostile
+				if (value >= GetAV(receiver, ActorValue::kHealth) * 0.50f || HpPercentage < 0.50f) { // in that case make hostile   //HpPercentage changed from[< 0.70f]  by Mek
 					if (!IsTeammate(receiver) && !IsHostile(attacker, receiver)) {
 						receiver->StartCombat(attacker); // Make actor hostile and add bounty of 40 (can't be configured, needs different hook probably). 
 					}
 				}
-				if (value > 1.0f) { // To prevent aggro when briefly colliding
+				if (value > 2.0f) { // To prevent aggro when briefly colliding   //value changed from 1.0f  by Mek
 					receiver->Attacked(attacker);
 				}
 			}

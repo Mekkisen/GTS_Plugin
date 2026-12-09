@@ -187,7 +187,7 @@ namespace GTS {
 		if (actor) {
 			auto Transient = Transient::GetActorData(actor);
 			if (Transient) {
-				return std::clamp(Transient->SizeVulnerability, 0.0f, 5.0f); // changed size vulnerability limit to 5.0f by Mek
+				return std::clamp(Transient->SizeVulnerability, 0.0f, 7.0f); // changed size vulnerability limit from 0.35f by Mek
 			}
 		}
 		return 0.0f;
@@ -197,8 +197,8 @@ namespace GTS {
 		if (actor) {
 			auto Transient = Transient::GetActorData(actor);
 			if (Transient) {
-				if (Transient->SizeVulnerability < 5.0f) {  // changed size vulnerability limit to 5.0f by Mek
-					Transient->SizeVulnerability = std::min(Transient->SizeVulnerability + amt, 5.0f); // changed size vulnerability limit to 5.0f by Mek
+				if (Transient->SizeVulnerability < 7.0f) {  // changed size vulnerability limit from 0.35f by Mek
+					Transient->SizeVulnerability = std::min(Transient->SizeVulnerability + amt, 7.0f); // changed size vulnerability limit from 0.35f by Mek
 				}
 			}
 		}
